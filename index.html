@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diffusion Language Model Visualization</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css"></head>
 <body>
 <main>
@@ -34,7 +37,7 @@
 <section class="schedule" aria-label="단계별 공개 확률">
 <div class="schedule-head">
 <h2>한 칸이 이번에 열릴 확률</h2>
-<small>청록 · 단어 공개　모래색 · 마스크 유지</small>
+<small>청록 · 이번 단계에 열릴 확률</small>
 </div>
 <div id="scheduleTrack">
 </div>
@@ -50,6 +53,7 @@
 </div>
 <div class="reader-info"><span id="chance" aria-live="polite"></span>
 </div>
+<div class="judge" id="judge" aria-live="polite" hidden></div>
 </section>
 <section class="flow-panel">
 <div class="line">
@@ -58,26 +62,24 @@
 </div>
 <div class="flow-scroll" tabindex="0" id="inferFlow">
 </div>
-<section id="outcomePanel">
-<h2 id="outcomeTitle">
-</h2>
-<div class="outcomes" id="outcomes">
-</div>
-<p id="outcomeNote">
-</p>
-</section>
-</section>
-</div>
-<div class="panes">
-<section class="panel">
+<p class="flow-legend"><span class="legend-pill">요리사는</span>예측 후보 칸 · 글자는 모델이 고른 단어, 칠해진 비율은 그 단어의 확률</p>
+<section id="revealPanel">
+<div class="line">
 <h2 id="title">
 </h2>
 <label class="minor"><input type="checkbox" id="allWords"> 전체 어휘 28개 보기</label>
-<div id="bars">
 </div>
+<p class="minor" id="revealNote"></p>
+<div class="reveal-scroll" tabindex="0"><div class="reveal-chart" id="bars" role="img"></div></div>
 </section>
+</section>
+</div>
+<div class="panes single">
 <section class="panel">
-<h2>이번 문장의 복원 기록</h2><ol id="log"></ol>
+<h2>이번 문장의 복원 궤적</h2>
+<div class="traj-legend"><span style="--sw:var(--mask-fill);--bd:var(--mask-line)">MASK</span><span style="--sw:var(--reveal)">이 단계에 공개</span><span style="--sw:var(--reveal-fill)">이전에 공개</span></div>
+<div class="traj" id="traj" aria-label="단계별 복원 궤적"></div>
+<p class="minor">행을 누르면 그 단계로 이동합니다.</p>
 </section>
 </div>
 <details><summary>모델과 샘플러</summary>
@@ -90,6 +92,8 @@
 <section id="training" hidden>
 <header class="intro">
 <h1>MDLM 학습 과정</h1>
+<p><b>데이터</b> · 7개 칸(시간·인물·장소·도구·동작·활동·서술어)에 칸마다 4개 어절을 두고 주제(음악·등산·요리·촬영)에 맞춰 조합한 합성 문장을 매 스텝 128개씩 새로 생성해 총 204,800개(1,600 스텝)로 학습했습니다.</p>
+<p><b>모델</b> · 7칸 × 29개(어휘 28 + [MASK]) one-hot 입력(203차원) → tanh 은닉층 48 → 칸별 28-way softmax로 이어지는 양방향 MLP이며, 파라미터는 약 1.9만 개입니다.</p>
 </header>
 <div class="toolbar">
 <div class="controls">
