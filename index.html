@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diffusion Language Model Visualization</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<main>
+<header class="mast"><a class="wordmark" href="#inference" aria-label="Diffusion Language Model Visualization 추론 화면"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="3" stroke-linecap="round"><path d="M3 7 C14 7 16 25 29 25" stroke="#8780bc"/><path d="M3 16 H29" stroke="#d5a156"/><path d="M3 25 C14 25 16 7 29 7" stroke="#5eac9e"/></g></svg><span><b>Diffusion Language Model</b> Visualization</span></a>
+<nav>
+<div class="mode controls" aria-label="실험 선택"><a id="modeInfer" href="#inference">추론</a><a id="modeTrain" href="#training">학습</a>
+</div>
+</nav>
+</header>
+<section id="inference">
+<header class="intro">
+<h1>MDLM 추론 과정</h1>
+</header>
+
+<div class="toolbar">
+<div class="controls">
+<label>복원 단계 수 <select id="steps"><option>2</option><option selected>5</option><option>10</option>
+</select>
+</label>
+<button id="fresh">새 문장 시작</button>
+</div>
+<div class="controls">
+<button class="primary" id="next">다음 단계 →</button>
+<button id="prev">← 이전 단계</button>
+<button id="play">자동 재생</button>
+</div>
+</div>
+<section class="schedule" aria-label="단계별 공개 확률">
+<div class="schedule-head">
+<h2>한 칸이 이번에 열릴 확률</h2>
+<small>청록 · 단어 공개　모래색 · 마스크 유지</small>
+</div>
+<div id="scheduleTrack">
+</div>
+</section>
+<div class="inference-diagram">
+<section class="sentence-reader" aria-labelledby="sentenceLabel">
+<div class="line">
+<h2 id="sentenceLabel">현재 문장</h2>
+<small id="phase">
+</small>
+</div>
+<div id="tiles" class="sentence-words" aria-label="토큰 선택">
+</div>
+<div class="reader-info"><span id="chance" aria-live="polite"></span>
+</div>
+</section>
+<section class="flow-panel">
+<div class="line">
+<h2>한 단계 안에서</h2>
+<button id="inferReplay">↻ 흐름 다시 보기</button>
+</div>
+<div class="flow-scroll" tabindex="0" id="inferFlow">
+</div>
+<section id="outcomePanel">
+<h2 id="outcomeTitle">
+</h2>
+<div class="outcomes" id="outcomes">
+</div>
+<p id="outcomeNote">
+</p>
+</section>
+</section>
+</div>
+<div class="panes">
+<section class="panel">
+<h2 id="title">
+</h2>
+<label class="minor"><input type="checkbox" id="allWords"> 전체 어휘 28개 보기</label>
+<div id="bars">
+</div>
+</section>
+<section class="panel">
+<h2>이번 문장의 복원 기록</h2><ol id="log"></ol>
+</section>
+</div>
+<details><summary>모델과 샘플러</summary>
+<p>이 페이지의 소형 MDLM은 음악·등산·요리·촬영을 다루는 합성 한국어 문장으로 학습했습니다. 문장은 일곱 어절이며 모든 칸이 같은 어휘 28개에서 예측합니다. 학습 문장에서 시간·주어·장소의 순서를 섞어 같은 단어가 여러 위치에 등장합니다. 양방향 MLP가 문장 전체를 읽고 각 마스크의 원본 후보 확률을 출력합니다. 학습된 가중치를 HTML에 포함해 브라우저에서 직접 추론합니다.</p>
+<p>선형 마스킹 스케줄 α(t)=1−t를 사용합니다. 현재 시각 t에서 s로 갈 때, 각 마스크는 서로 독립적으로 (t−s)/t의 확률로 열립니다. 열리는 단어는 해당 단계의 모델 분포에서 뽑습니다. 같은 단계에서 열린 단어들은 다음 단계부터 다른 칸의 단서가 됩니다. 이미 열린 칸은 유지됩니다.</p>
+<p><a href="train_mdlm.py">학습 코드</a> · <a href="https://github.com/kuleshov-group/mdlm">MDLM 논문 공식 구현</a> · <a href="https://www.youtube.com/watch?v=JV0Fix2OB4Y&amp;t=980s">사용자 참고 영상 16:20</a>
+</p>
+</details>
+</section>
+<section id="training" hidden>
+<header class="intro">
+<h1>MDLM 학습 과정</h1>
+</header>
+<div class="toolbar">
+<div class="controls">
+<label>학습 예문 <select id="example">
+</select>
+</label>
+<button id="reroll">마스크 다시 추첨</button>
+</div>
+<div class="trainNav controls" aria-label="학습 과정 단계 선택">
+<button data-stage="0">① 원문 x₀</button>
+<button data-stage="1">② 순방향 마스킹</button>
+<button data-stage="2">③ 모델 예측 x<sub>φ</sub>
+</button>
+<button data-stage="3">④ 손실 계산</button>
+</div>
+</div>
+<div class="workbench">
+<section class="flow-panel">
+<div class="line">
+<h2>토큰이 지나가는 길</h2>
+<button id="trainReplay">↻ 흐름 다시 보기</button>
+</div>
+<div class="flow-scroll" tabindex="0" id="trainFlow">
+</div>
+</section>
+<section class="board">
+<div class="line">
+<h2 id="stageTitle">
+</h2><span id="maskCount"></span>
+</div>
+<div id="noiseTools">
+<label for="trainTime">마스킹 시각 t　<output id="timeOutput"></output>
+</label>
+<input id="trainTime" type="range" min="0" max="100" value="50">
+<small>0 · 원문</small>
+<small style="float:right">1 · 전부 마스킹</small>
+</div>
+<div class="tiles" id="trainTiles">
+</div>
+<div class="controls">
+<button id="stageBack">← 이전</button>
+<button class="primary" id="stageNext">다음 단계 →</button>
+</div>
+</section>
+</div>
+<div class="panes">
+<section class="panel">
+<h2 id="leftTitle">
+</h2>
+<div id="evidence">
+</div>
+</section>
+<section class="panel">
+<h2 id="rightTitle">
+</h2>
+<div id="explanation">
+</div>
+</section>
+</div>
+<details><summary>실제 학습 코드에서는 어떻게 계산할까?</summary>
+<p>이 화면은 저장된 가중치로 한 문장의 학습 손실을 다시 계산합니다. 선형 마스킹 스케줄에서 시각 t를 균등 추출하면 위치당 목적함수는 E[Σᵢ 𝟙[마스크ᵢ] CEᵢ / (7t)]입니다. 화면은 고른 시각과 마스크 한 벌에 해당하는 값을 보여줍니다.</p>
+<p>학습 코드는 일곱 칸 중 하나를 균등하게 골라 반드시 가리고, 나머지 칸을 확률 t로 가립니다. 선택한 칸의 CE만 사용해도 평균적으로 위와 같은 목적함수를 추정합니다. 이 추정값을 미니배치에서 평균내고 Adam으로 가중치를 갱신했습니다. <a href="train_mdlm.py">학습 코드 보기</a>
+</p>
+</details>
+</section>
+</main>
+<script src="weights.js">
+</script>
+<script src="app.js">
+</script>
+</body>
+</html>
