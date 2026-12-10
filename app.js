@@ -171,14 +171,17 @@ function renderReveal(){
  const ranked=dist.map((p,i)=>({p:rate*p,i})).sort((a,b)=>b.p-a.p);
  const words=$('allWords').checked?ranked:ranked.slice(0,5);
  const bars=[{p:1-rate,i:null},...words];
- const max=Math.max(...bars.map(b=>b.p));
+ // When keeping [MASK] dwarfs every word, cut the MASK bar (axis break) and
+ // scale the words on their own so their ranking stays readable.
+ const wordMax=Math.max(...words.map(w=>w.p),1e-9),broken=bars[0].p>wordMax*1.4;
+ const height=p=>broken?Math.min(100,80*p/wordMax):100*p/Math.max(bars[0].p,wordMax);
  $('title').textContent=step+'단계 · '+(focus+1)+'번 칸의 추첨 전 확률';
  $('revealNote').textContent=(opener>0&&opener<(cursor||1)?'이미 열린 칸이라 열린 단계 기준으로 표시합니다. ':'')+'단어 공개 확률 = 이번 단계에 열릴 확률 '+formatRate(rate)+' × 모델 확률';
  const rest=1-bars.reduce((a,b)=>a+b.p,0);
  const label=p=>p<0.0005?'&lt;0.05%':p<0.01?(100*p).toFixed(2)+'%':formatRate(p);
  $('bars').innerHTML=bars.map(({p,i},r)=>{
   const mask=i===null,cls=mask?' keep':r===1?' top':'',hit=after!==undefined&&(mask?after===null:after===i);
-  return '<div class="rcol'+cls+(hit?' hit':'')+'"><span class="rv">'+label(p)+'</span><div class="rtrack"><i style="height:'+(100*p/max).toFixed(2)+'%"></i></div><b>'+(mask?'[MASK] 유지':vocab[i])+'</b>'+(hit?'<em>실제 결과</em>':'')+'</div>';
+  return '<div class="rcol'+cls+(hit?' hit':'')+(mask&&broken?' broken':'')+'"><span class="rv">'+label(p)+'</span><div class="rtrack"><i style="height:'+height(p).toFixed(2)+'%"></i></div><b>'+(mask?'[MASK] 유지':vocab[i])+'</b>'+(hit?'<em>실제 결과</em>':'')+'</div>';
  }).join('');
  $('bars').setAttribute('aria-label',bars.map(({p,i})=>(i===null?'MASK 유지':vocab[i])+' '+formatRate(p)).join(', ')+(rest>0.0005?', 나머지 단어 '+formatRate(rest):''));
 }
